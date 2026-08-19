@@ -1,0 +1,56 @@
+---
+title: Document Uncertainty
+program: ai-systems
+question: How do you build document intelligence systems that know what they don't know?
+hypothesis: Calibrated confidence scoring at the field level — not model-level softmax — allows selective routing to secondary strategies. A system that quantifies its own uncertainty is more reliable than one that always returns an answer.
+lifecycleStage: experiment
+confidenceState: emerging
+version: "v1.1.0"
+stage: investigating
+status: active
+confidence: 3
+started: "2024-06-01"
+updated: "2025-03-15"
+relatedSystems:
+  - LangChain
+  - OpenAI
+  - Zod
+  - FastAPI
+relatedResearch:
+  - llm-output-schemas
+relatedThinking: []
+---
+
+## Overview
+
+Financial services document processing revealed a fundamental tension: LLM extraction pipelines return confident-looking outputs even when the model is genuinely uncertain. Downstream systems treat all outputs as equally reliable, which propagates errors silently.
+
+## The Problem
+
+Standard extraction pipelines return a structured object and a model-level confidence score (softmax probability). This conflates two different things:
+
+1. The model's overall confidence in its generation
+2. The reliability of each individual extracted field
+
+A document where the model is 90% confident overall can still have individual fields that are poorly supported by the source text.
+
+## Current Approach
+
+Multi-stage extraction with field-level confidence scoring:
+
+```python
+class FieldExtractor:
+    async def extract(self, document: Document, field: str) -> FieldResult:
+        result = await self.primary.extract(document, field)
+        if result.confidence < self.threshold:
+            result = await self.secondary.extract(document, field)
+        return result
+```
+
+The key insight: route at the field level, not the document level. This allows high-confidence fields to pass through while uncertain fields get a second attempt.
+
+## Open Questions
+
+- What is the correct confidence threshold for routing vs. flagging for human review?
+- Can confidence scores be calibrated against ground truth in a feedback loop?
+- Does field-level routing improve end-to-end accuracy more than document-level routing?

@@ -1,0 +1,235 @@
+/*
+ * styles/variables.css
+ *
+ * CSS custom property declarations for the Sameer Labs design token system.
+ *
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  SINGLE SOURCE OF TRUTH                                                  ║
+ * ║  Every value in this file traces to a token in design/*.ts.              ║
+ * ║  Do NOT add hex values or dimensions here that are not in design/*.ts.   ║
+ * ║  To change a value, update design/*.ts and mirror it here.               ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ *
+ * Token source map:
+ *   Colors   → design/colors.ts   lightColors / darkColors / lifecycleColors
+ *   Radius   → design/radius.ts   radiusScale
+ *   Spacing  → design/spacing.ts  section / layout
+ *   Motion   → design/motion.ts   transition
+ *   Shadow   → design/shadow.ts   shadowScale (alias)
+ *   Z-index  → design/z-index.ts  layerScale
+ *
+ * SL-033 additions:
+ *   Lifecycle accents  → design/colors.ts lifecycleColors (.light / .dark)
+ *   Ambient overlays   → design/colors.ts (opacity constants)
+ *   Shimmer duration   → design/motion.ts (shimmer constant)
+ *
+ * This file is consumed by:
+ *   app/globals.css            — via @import
+ *   styles/theme.css           — the transition layer reads these var names
+ *   All components             — via var(--token-name) references
+ */
+
+/* ─── Light mode (default / :root) ──────────────────────────────────────────
+ *
+ * Source: design/colors.ts → lightColors
+ *         design/radius.ts → radiusScale
+ *         design/spacing.ts → section / layout
+ *         design/motion.ts → transition
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Semantic colors (light) ─────────────────────────── design/colors.ts ─ */
+  /* lightColors.background          = rawColors.white          = #ffffff     */
+  --color-background: #ffffff;
+  /* lightColors.foreground           = rawColors.neutral950      = #0a0a0a    */
+  --color-foreground: #0a0a0a;
+
+  /* lightColors.muted                = rawColors.neutral100      = #f5f5f5    */
+  --color-muted: #f5f5f5;
+  /* lightColors.mutedForeground       = rawColors.neutral600      = #525252    */
+  --color-muted-foreground: #525252;
+
+  /* lightColors.border               = rawColors.neutral200      = #e5e5e5    */
+  --color-border: #e5e5e5;
+  /* lightColors.input                = rawColors.neutral200      = #e5e5e5    */
+  --color-input: #e5e5e5;
+
+  /* lightColors.accent               = rawColors.zinc900         = #18181b    */
+  --color-accent: #18181b;
+  /* lightColors.accentForeground      = rawColors.zinc50          = #fafafa    */
+  --color-accent-foreground: #fafafa;
+
+  /* lightColors.card                 = rawColors.white           = #ffffff    */
+  --color-card: #ffffff;
+  /* lightColors.cardForeground        = rawColors.neutral950      = #0a0a0a    */
+  --color-card-foreground: #0a0a0a;
+
+  /* lightColors.primary              = rawColors.zinc900         = #18181b    */
+  --color-primary: #18181b;
+  /* lightColors.primaryForeground     = rawColors.zinc50          = #fafafa    */
+  --color-primary-foreground: #fafafa;
+
+  /* lightColors.secondary            = rawColors.zinc100         = #f4f4f5    */
+  --color-secondary: #f4f4f5;
+  /* lightColors.secondaryForeground   = rawColors.zinc900         = #18181b    */
+  --color-secondary-foreground: #18181b;
+
+  /* lightColors.destructive          = rawColors.red500          = #ef4444    */
+  --color-destructive: #ef4444;
+  /* lightColors.destructiveForeground = rawColors.zinc50          = #fafafa    */
+  --color-destructive-foreground: #fafafa;
+
+  /* ── Border radius ───────────────────────────────────── design/radius.ts ─ */
+  /* radiusScale.sm      = 0.25rem */
+  --radius-sm: 0.25rem;
+  /* radiusScale.default = 0.5rem  */
+  --radius: 0.5rem;
+  /* radiusScale.lg      = 0.75rem */
+  --radius-lg: 0.75rem;
+  /* radiusScale.xl      = 1rem    */
+  --radius-xl: 1rem;
+
+  /* ── Typography stacks ──────────────────────────── design/typography.ts ─ */
+  /* fontFamily.sans — Geist Sans injected by next/font/google at runtime     */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* fontFamily.mono — Geist Mono injected by next/font/google at runtime     */
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", monospace;
+
+  /* ── Section spacing ────────────────────────────────── design/spacing.ts ─ */
+  /* spacing.section.default.desktop = 6rem */
+  --space-section: 6rem;
+  /* spacing.section.sm.desktop      = 4rem */
+  --space-section-sm: 4rem;
+
+  /* ── Layout ─────────────────────────────────────────── design/spacing.ts ─ */
+  /* spacing.layout.navbar.height = 4rem */
+  --layout-navbar-height: 4rem;
+  /* spacing.layout.scrollbar.width  = 6px */
+  --scrollbar-width: 6px;
+  /* spacing.layout.scrollbar.height = 6px */
+  --scrollbar-height: 6px;
+
+  /* ── Motion / transitions ─────────────────────────────── design/motion.ts ─ */
+  /* motionTokens.transition.base = "150ms cubic-bezier(0.4, 0, 0.2, 1)"     */
+  --transition-base: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* motionTokens.transition.slow = "300ms cubic-bezier(0.4, 0, 0.2, 1)"     */
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Shadow aliases ─────────────────────────────────────── design/shadow.ts ─ */
+  /* shadow.scale.sm  */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  /* shadow.alias.overlay / shadow.scale.md */
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  /* shadow.scale.lg  */
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+
+  /* ── Z-index layers ───────────────────────────────────── design/z-index.ts ─ */
+  /* layerScale.elevated = 10  */
+  --z-elevated: 10;
+  /* layerScale.sticky   = 20  */
+  --z-sticky: 20;
+  /* layerScale.dropdown = 40  */
+  --z-dropdown: 40;
+  /* layerScale.navbar   = 50  */
+  --z-navbar: 50;
+  /* layerScale.overlay  = 60  */
+  --z-overlay: 60;
+  /* layerScale.modal    = 70  */
+  --z-modal: 70;
+  /* layerScale.toast    = 80  */
+  --z-toast: 80;
+  /* layerScale.tooltip  = 90  */
+  --z-tooltip: 90;
+
+  /* ── Lifecycle stage accent colors (light) ── design/colors.ts lifecycleColors.light ─ */
+  /* lifecycleColors.light.observe    = rawColors.indigo600  = #4f46e5 */
+  --color-stage-observe: #4f46e5;
+  /* lifecycleColors.light.question   = rawColors.violet600  = #7c3aed */
+  --color-stage-question: #7c3aed;
+  /* lifecycleColors.light.experiment = rawColors.amber600   = #d97706 */
+  --color-stage-experiment: #d97706;
+  /* lifecycleColors.light.discover   = rawColors.emerald700 = #047857 */
+  --color-stage-discover: #047857;
+  /* lifecycleColors.light.engineer   = rawColors.zinc700    = #3f3f46 */
+  --color-stage-engineer: #3f3f46;
+  /* lifecycleColors.light.evolve     = rawColors.sky500     = #0ea5e9 */
+  --color-stage-evolve: #0ea5e9;
+
+  /* ── Ambient overlay opacities ────────────────────────────────── SL-032 spec ─ */
+  /* Grid field pattern opacity  (hero, observatory)                           */
+  --ambient-grid-opacity: 0.25;
+  /* Ruled line pattern opacity  (research, publications)                      */
+  --ambient-ruled-opacity: 0.12;
+
+  /* ── Loading shimmer ─────────────────────────────────── design/motion.ts ─ */
+  /* Skeleton shimmer sweep duration (1.5 s linear loop)                       */
+  --shimmer-duration: 1.5s;
+}
+
+/* ─── Dark mode (.dark class on <html>) ──────────────────────────────────────
+ *
+ * Source: design/colors.ts → darkColors
+ *
+ * Only color tokens change between themes. All other tokens (radius,
+ * spacing, motion, shadow, z-index) are theme-independent and remain
+ * in :root above.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+.dark {
+  /* darkColors.background          = rawColors.zinc950  = #09090b */
+  --color-background: #09090b;
+  /* darkColors.foreground           = rawColors.zinc50   = #fafafa */
+  --color-foreground: #fafafa;
+
+  /* darkColors.muted                = rawColors.zinc900  = #18181b */
+  --color-muted: #18181b;
+  /* darkColors.mutedForeground       = rawColors.zinc400  = #a1a1aa */
+  --color-muted-foreground: #a1a1aa;
+
+  /* darkColors.border               = rawColors.zinc800  = #27272a */
+  --color-border: #27272a;
+  /* darkColors.input                = rawColors.zinc800  = #27272a */
+  --color-input: #27272a;
+
+  /* darkColors.accent               = rawColors.zinc50   = #fafafa */
+  --color-accent: #fafafa;
+  /* darkColors.accentForeground      = rawColors.zinc900  = #18181b */
+  --color-accent-foreground: #18181b;
+
+  /* darkColors.card                 = rawColors.zinc950  = #09090b */
+  --color-card: #09090b;
+  /* darkColors.cardForeground        = rawColors.zinc50   = #fafafa */
+  --color-card-foreground: #fafafa;
+
+  /* darkColors.primary              = rawColors.zinc50   = #fafafa */
+  --color-primary: #fafafa;
+  /* darkColors.primaryForeground     = rawColors.zinc900  = #18181b */
+  --color-primary-foreground: #18181b;
+
+  /* darkColors.secondary            = rawColors.zinc800  = #27272a */
+  --color-secondary: #27272a;
+  /* darkColors.secondaryForeground   = rawColors.zinc50   = #fafafa */
+  --color-secondary-foreground: #fafafa;
+
+  /* darkColors.destructive          = rawColors.red900   = #7f1d1d */
+  --color-destructive: #7f1d1d;
+  /* darkColors.destructiveForeground = rawColors.zinc50   = #fafafa */
+  --color-destructive-foreground: #fafafa;
+
+  /* ── Lifecycle stage accent colors (dark) ─── design/colors.ts lifecycleColors.dark ─ */
+  /* Desaturated ~20% vs light mode to prevent glow effects in dark mode.      */
+  /* lifecycleColors.dark.observe    = rawColors.indigo400  = #818cf8 */
+  --color-stage-observe: #818cf8;
+  /* lifecycleColors.dark.question   = rawColors.violet400  = #a78bfa */
+  --color-stage-question: #a78bfa;
+  /* lifecycleColors.dark.experiment = rawColors.amber400   = #fbbf24 */
+  --color-stage-experiment: #fbbf24;
+  /* lifecycleColors.dark.discover   = rawColors.emerald400 = #34d399 */
+  --color-stage-discover: #34d399;
+  /* lifecycleColors.dark.engineer   = rawColors.zinc700    = #3f3f46 (mode-independent) */
+  --color-stage-engineer: #3f3f46;
+  /* lifecycleColors.dark.evolve     = rawColors.sky400     = #38bdf8 */
+  --color-stage-evolve: #38bdf8;
+}

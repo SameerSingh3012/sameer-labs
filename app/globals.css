@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+/*
+ * app/globals.css
+ *
+ * Global stylesheet for Sameer Labs.
+ *
+ * Import order:
+ *   1. styles/variables.css  — CSS custom property declarations (token values)
+ *   2. styles/theme.css      — colour-only transition rules for theme switching
+ *
+ * Design tokens are no longer declared here. All :root and .dark custom
+ * property blocks live in styles/variables.css, which is the single source
+ * of truth for CSS variable values (mirroring design/*.ts).
+ *
+ * This file owns only:
+ *   - Base reset
+ *   - Global element styles (body, headings, p, a, code)
+ *   - Scrollbar, selection, and focus styles
+ *   - Reduced-motion override
+ */
+
+@import "../styles/variables.css";
+@import "../styles/theme.css";
+@import "../styles/environments.css";
+
+@theme {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
+}
+
+/* ─── Base Reset ─────────────────────────────────────────────────────────── */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+  }
+
+  /* ─── Focus Styles ───────────────────────────────────────────────────────── */
+
+  :focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* ─── Typography Scale ───────────────────────────────────────────────────── */
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+  }
+
+  /* design/typography.ts → fluidFontSize */
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  h3 {
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+  h4 {
+    font-size: 1.25rem;
+  }
+  h5 {
+    font-size: 1.125rem;
+  }
+  h6 {
+    font-size: 1rem;
+  }
+
+  p {
+    color: var(--color-muted-foreground);
+    line-height: 1.75;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  code:not(pre code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background-color: var(--color-muted);
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+
+  pre code {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+  }
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-height);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+
+::selection {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+/* ─── Reduced Motion ─────────────────────────────────────────────────────── */
+/*
+ * SL-046 Animation-Safety Invariant:
+ *   Motion must communicate state, hierarchy, or causality.
+ *   Under prefers-reduced-motion: reduce, all animated durations collapse
+ *   to near-zero so state changes remain perceptible without motion.
+ *
+ * Covers:
+ *   - CSS transitions and keyframe animations on all elements.
+ *   - SVG animate and animateTransform elements.
+ *   - will-change reset: revokes GPU layer promotions when motion is off,
+ *     avoiding memory overhead for users who opt out of motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    will-change: auto !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  /* SVG animation elements */
+  svg animate,
+  svg animateTransform,
+  svg animateMotion {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Shiki Syntax Highlighting WCAG AA Contrast ─────────────────────────── */
+pre.shiki span[style*="#6A737D" i],
+pre.shiki span[style*="#6a737d" i] {
+  color: #9da5b4 !important; /* > 5.5:1 contrast on dark code blocks */
+}

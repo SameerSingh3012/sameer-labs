@@ -1,0 +1,136 @@
+---
+slug: pdf-extraction-tool
+title: PDF Extraction Tool
+description: A production-grade document intelligence pipeline that extracts structured data from unstructured PDFs using a multi-stage LLM orchestration strategy, cutting manual review time by 80%.
+status: live
+publishedAt: "2024-09-01"
+updatedAt: "2025-03-15"
+tags:
+  - Python
+  - LangChain
+  - OpenAI
+  - FastAPI
+  - PostgreSQL
+  - Redis
+  - Docker
+primaryTag: AI Engineering
+coverImage:
+  src: /images/projects/pdf-extraction-tool.png
+  alt: Screenshot of the PDF extraction pipeline dashboard showing document queue and extraction results
+  width: 1200
+  height: 630
+liveUrl: https://sameerlabs.dev/demos/pdf-extraction
+repoUrl: https://github.com/sameerlabs/pdf-extraction-tool
+featured: true
+architectureSlug: pdf-extraction-architecture
+relatedPostSlugs:
+  - designing-llm-extraction-pipelines
+
+metrics:
+  - value: "18s"
+    label: Processing time
+    description: Down from 3.5 minutes
+  - value: "1.4%"
+    label: Error rate
+    description: Down from 12%
+  - value: "80%"
+    label: Manual review reduction
+  - value: "$0.034"
+    label: Cost per document
+
+technicalDecisions:
+  - title: Prompt-based extraction over fine-tuning
+    rationale: Fine-tuning requires a labelled dataset that did not exist and would become stale as document templates change. Prompt-based extraction generalises to new layouts without retraining.
+    alternative: Fine-tune GPT-4 on a labelled corpus of 10,000 documents
+  - title: Confidence scoring over deterministic parsing
+    rationale: Every extracted field carries a confidence score. Fields below the threshold are flagged for human review rather than silently passed downstream. This converts a binary worked/failed into a spectrum the downstream team can act on.
+    alternative: Hard-fail on low-confidence fields and route to a full manual queue
+  - title: Redis for job deduplication
+    rationale: Documents from the same sender often arrive in batches with minor variations. Hashing a normalised document fingerprint and caching for 24 hours reduces LLM API costs by ~35%.
+    alternative: Process every document unconditionally and deduplicate at the storage layer
+
+screenshots:
+  - src: /images/projects/pdf-extraction-tool.png
+    alt: Pipeline dashboard showing document queue and real-time extraction progress
+    width: 1200
+    height: 630
+
+lessonsLearned:
+  - title: Confidence scoring should be designed first
+    body: The confidence threshold was added as an afterthought after the first production incident. It should have been the first thing designed — it is the mechanism that makes the system trustworthy rather than merely functional.
+  - title: Anticipate analytics query patterns early
+    body: The PostgreSQL schema was designed for auditability, which is correct. But the query patterns that emerged from the analytics team were not anticipated. A time-series store for confidence metrics would have served better than a general-purpose relational schema.
+  - title: Secondary extraction adds latency — design for it
+    body: The two-pass strategy works but adds 8–12 seconds per document for the 23% of documents that trigger it. Structured output with uncertainty markers in the primary prompt would eliminate the second round-trip entirely.
+
+futureWork:
+  - title: Migrate confidence metrics to a time-series store
+    description: Replace the PostgreSQL confidence_scores table with InfluxDB or TimescaleDB. Enables sub-second latency on the analytics queries that are currently slow.
+  - title: Structured output for primary extraction
+    description: Adopt OpenAI response_format json_schema with strict true. Eliminates the secondary extraction round-trip for ~23% of documents, reducing average latency from 18s to ~11s.
+  - title: Self-hosted OCR for scanned documents
+    description: Replace the Tesseract cloud call with a self-hosted Surya model. Eliminates the external API dependency for document preprocessing and reduces per-document cost by ~$0.008.
+
+relatedProjects:
+  - slug: astra
+    title: Astra
+    description: Autonomous workflow and state machine engine powering resilient document extraction pipelines.
+---
+
+## Overview
+
+Financial services teams process thousands of PDF documents per week — contracts, statements, invoices. Each document has a different layout. Manual extraction was taking 3–4 minutes per document and producing a 12% error rate that required downstream correction.
+
+The core challenge: no two PDFs are identical. Table positions shift, fonts change, some documents are scanned images with no embedded text. A rule-based extractor was built and abandoned after six months — it could not handle layout variance.
+
+## Solution
+
+A multi-stage extraction pipeline that treats PDFs as reasoning problems, not parsing problems.
+
+The key insight: LLMs are good at understanding *intent* even when structure is inconsistent. Instead of trying to map pixel positions to field names, the pipeline converts each document into a normalised text representation, then asks the LLM to extract only what it is confident about. Uncertain fields trigger a second-pass strategy using a different prompt and a larger context window.
+
+```python
+class ExtractionPipeline:
+    """
+    Orchestrates multi-stage PDF extraction with confidence scoring
+    and automatic fallback to secondary extraction strategies.
+    """
+
+    def __init__(self, config: PipelineConfig) -> None:
+        self.primary = PrimaryExtractor(config.primary_model)
+        self.secondary = SecondaryExtractor(config.secondary_model)
+        self.validator = SchemaValidator(config.output_schema)
+
+    async def extract(self, document: Document) -> ExtractionResult:
+        result = await self.primary.extract(document)
+
+        low_confidence = [
+            field for field, score in result.confidence.items()
+            if score < config.confidence_threshold
+        ]
+
+        if low_confidence:
+            patch = await self.secondary.extract(document, fields=low_confidence)
+            result = result.merge(patch)
+
+        return self.validator.validate(result)
+```
+
+## Architecture
+
+The pipeline is composed of four independent services:
+
+| Service | Responsibility | Technology |
+|---|---|---|
+| Ingestion API | Accept uploads, enqueue jobs | FastAPI, Redis |
+| Document Processor | PDF → text normalisation | PyMuPDF, Tesseract |
+| Extraction Worker | LLM orchestration, retry logic | LangChain, OpenAI |
+| Storage Service | Persist results, audit trail | PostgreSQL, S3 |
+
+Workers are stateless and scale horizontally. Redis acts as both the job queue and a short-TTL result cache, reducing redundant LLM calls for near-duplicate documents.
+
+## Challenges
+
+Building a system that is honest about its own confidence is harder than building a system that always returns an answer. The pipeline went through three major design iterations before the confidence scoring mechanism stabilised into something the downstream team could actually trust.
+
+The second major challenge was the scanned-document edge case. Approximately 18% of incoming documents have no embedded text — they are scanned images. The pipeline handles these via Tesseract OCR, but the OCR output quality is significantly lower than native PDF text, which depresses confidence scores and increases manual review rates for this subset.

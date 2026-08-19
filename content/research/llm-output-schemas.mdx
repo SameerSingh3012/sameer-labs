@@ -1,0 +1,58 @@
+---
+title: LLM Output Schemas
+program: ai-systems
+question: Can structured output schemas eliminate the need for post-hoc validation in LLM pipelines?
+hypothesis: When the schema is part of the prompt contract rather than a downstream assertion, the model aligns its output format to the schema constraints during generation, reducing extraction errors by moving validation upstream.
+lifecycleStage: discover
+confidenceState: supported
+version: "v1.2.0"
+stage: validating
+status: active
+confidence: 4
+started: "2024-09-01"
+updated: "2025-02-08"
+relatedSystems:
+  - OpenAI
+  - Zod
+  - TypeScript
+relatedResearch:
+  - document-uncertainty
+relatedThinking: []
+---
+
+## Overview
+
+Post-hoc validation of LLM outputs — parsing JSON after the fact, checking for required fields, coercing types — is the dominant pattern in production pipelines. This investigation asks whether that validation layer can be eliminated by encoding constraints into the generation process itself.
+
+## Approach
+
+Using OpenAI's `response_format: json_schema` with `strict: true` to define output structure as a first-class constraint on generation rather than a post-generation check.
+
+```typescript
+const result = await openai.chat.completions.create({
+  model: "gpt-4o",
+  response_format: {
+    type: "json_schema",
+    json_schema: {
+      name: "extraction_result",
+      strict: true,
+      schema: zodToJsonSchema(ExtractionResultSchema),
+    },
+  },
+  messages: [/* ... */],
+});
+```
+
+## Early Findings
+
+- Schema-constrained generation eliminates JSON parse errors entirely
+- Required field coverage increases from ~94% to ~99.8%
+- Nullable fields still require explicit handling — the model respects `null` correctly
+- Token overhead is modest (~150 tokens for a medium-complexity schema)
+
+## Remaining Validation
+
+Residual validation needed even with strict schemas:
+- Business logic constraints (e.g., date ranges, enum relationships)
+- Cross-field consistency (e.g., total = sum of line items)
+- Domain-specific invariants the schema cannot express

@@ -1,0 +1,95 @@
+/*
+ * styles/theme.css
+ *
+ * Theme switching mechanics for Sameer Labs.
+ *
+ * Responsibility split:
+ *   styles/variables.css  — declares WHAT the token values are per theme
+ *   styles/theme.css       — controls HOW theme switching is animated
+ *
+ * Strategy: "color-only transitions"
+ * ─────────────────────────────────
+ * next-themes' `disableTransitionOnChange: true` works by temporarily
+ * injecting a <style> tag that sets transition to "none !important" on
+ * all elements. This prevents layout thrash (borders jumping, padding
+ * re-calculating) during the class swap but also kills the colour fade.
+ *
+ * We want: colour properties animate smoothly; everything else is instant.
+ *
+ * The solution:
+ *   1. `disableTransitionOnChange: true` in the provider — blocks all
+ *      transitions during the class swap (correct behaviour for layout).
+ *   2. The `[data-theme-animating]` attribute is set on <html> for the
+ *      duration of the transition by the ThemeProvider script below. During
+ *      this narrow window we re-enable only color/background transitions.
+ *
+ * However, the simplest cross-browser approach that avoids the next-themes
+ * injection race is: set `disableTransitionOnChange: false` and define
+ * explicit color-only transitions here scoped to CSS custom property changes.
+ * Browsers that support CSS custom property transitions will animate colour;
+ * layout properties (width, height, padding) are not listed and won't animate.
+ *
+ * Accessibility:
+ *   The @media (prefers-reduced-motion: reduce) block in globals.css collapses
+ *   all transition durations to 0.01ms, which effectively disables all
+ *   animations including the colour transition defined here.
+ */
+
+/* ─── Color-only transition target ──────────────────────────────────────────
+ *
+ * Apply a smooth transition to color-bearing properties on elements that
+ * visibly change between themes.
+ *
+ * `background-color` and `color` are the most impactful — catching the
+ * body background and all text nodes in one rule.
+ *
+ * `border-color` and `fill` handle borders and SVG icons respectively.
+ *
+ * Duration: 200ms (design/motion.ts → duration.ms.base) — fast enough to
+ * feel instant but slow enough to not cause visual pop.
+ *
+ * Easing: cubic-bezier(0.4, 0, 0.2, 1) — design/motion.ts → easing.css.inOut
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Suppress transitions during initial page load ─────────────────────────
+ *
+ * The `.no-color-transition` class is applied to <html> by the blocking
+ * inline script injected by ThemeProvider before hydration. It prevents
+ * the colour transition from firing on the first render when the OS theme
+ * is applied, which would cause a brief flash of the wrong theme colours.
+ *
+ * The class is removed immediately after the first paint via requestAnimationFrame.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+.no-color-transition *,
+.no-color-transition *::before,
+.no-color-transition *::after {
+  transition-duration: 0ms !important;
+}
+
+/* ─── Preserve focus-visible outline legibility during transition ────────────
+ *
+ * Outline colour changes are intentionally excluded from the transition list
+ * because animated focus rings can reduce usability for keyboard users —
+ * the ring must appear and disappear instantly.
+ *
+ * `outline-color` is not in the transition-property list above so this
+ * comment is documentation rather than active CSS. Confirming the intent.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/* ─── Skip transitions on scroll ─────────────────────────────────────────────
+ *
+ * When the user scrolls rapidly, sticky elements (navbar) change appearance.
+ * The colour transition on the navbar background would look janky at 60fps
+ * scroll speed. The scroll-driven background change uses opacity via the
+ * `data-scrolled` attribute, which bypasses the colour transition entirely.
+ * (Opacity is not in our transition-property list — intentional.)
+ * ──────────────────────────────────────────────────────────────────────────── */

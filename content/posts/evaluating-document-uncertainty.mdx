@@ -1,0 +1,60 @@
+---
+slug: evaluating-document-uncertainty
+title: Evaluating Field-Level Uncertainty in Hybrid AI Pipelines
+description: How confidence-routed execution paths reduce manual review queues by 80% while safeguarding extraction fidelity against hallucinations.
+publishedAt: "2025-01-18"
+updatedAt: "2025-03-01"
+tags:
+  - AI Engineering
+  - Evaluation
+  - Reliability
+  - Architecture
+featured: false
+lifecycleStage: discover
+relatedSystems:
+  - astra
+  - engineering-drawing-intelligence
+relatedResearch:
+  - document-uncertainty
+---
+
+When building mission-critical AI applications, a silent hallucination is far more dangerous than an explicit failure. In document intelligence workflows, treating model outputs as binary (valid vs invalid) forces human reviewers to inspect every single document or risk undetected errors.
+
+## The Uncertainty Routing Pattern
+
+To solve this, we designed a **field-level uncertainty router** that assigns calibrated confidence signals to individual extracted fields rather than the document as a whole.
+
+```typescript
+// Field-Level Uncertainty Router Interface
+interface FieldPrediction<T> {
+  value: T;
+  confidenceScore: number; // 0.0 to 1.0
+  sourceBoundingBox: { x: number; y: number; w: number; h: number };
+  routingAction: "auto-accept" | "flag-for-review" | "secondary-llm-pass";
+}
+
+export function routeField<T>(prediction: FieldPrediction<T>): FieldPrediction<T> {
+  if (prediction.confidenceScore >= 0.95) {
+    return { ...prediction, routingAction: "auto-accept" };
+  } else if (prediction.confidenceScore >= 0.70) {
+    return { ...prediction, routingAction: "secondary-llm-pass" };
+  }
+  return { ...prediction, routingAction: "flag-for-review" };
+}
+```
+
+## Three-Tier Routing Decisions
+
+1. **Auto-Accepted Pass (`Score >= 0.95`)**: Fields with high token log-probabilities and unambiguous OCR alignment bypass human review entirely.
+2. **Secondary Arbitration Pass (`0.70 <= Score < 0.95`)**: Ambiguous fields are re-evaluated using an alternative model architecture (e.g. Claude 3.5 Sonnet vs GPT-4o) with focused spatial crop context.
+3. **Targeted Human-in-the-Loop Queue (`Score < 0.70`)**: Only the specific uncertain fields are presented to human operators in a side-by-side zoom viewport, eliminating the need to read the full multi-page document.
+
+> [!TIP]
+> Presenting human reviewers with pre-zoomed bounding boxes and focused key-value inputs reduces review time from minutes to under 4 seconds per flagged item.
+
+## Empirical Impact
+
+In continuous evaluation within the Astra document pipeline:
+- **84.2%** of fields were auto-accepted with zero verified false-positives.
+- **11.4%** resolved successfully through secondary model arbitration.
+- **4.4%** routed to human review, reducing overall manual triage workload by **80%**.

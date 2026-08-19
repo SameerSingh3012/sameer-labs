@@ -1,0 +1,172 @@
+/*
+ * styles/environments.css
+ *
+ * SL-034 — Environmental Design Layer
+ *
+ * Implements the atmospheric backgrounds defined in SL-032 for each route.
+ * All environments are:
+ *   - Static (no animation, no @keyframes)
+ *   - Structural (grid, lines, rings — never decorative shapes)
+ *   - Extremely subtle — opacity targets 2–6%
+ *   - pointer-events: none on ::before — never intercept interaction
+ *   - CSS/SVG only — no JavaScript, no canvas, no WebGL
+ *
+ * Usage: add the class to the page wrapper element:
+ *
+ *   .env-grid      — Homepage        (orthogonal dot grid)
+ *   .env-ruled     — Research        (horizontal ruled lines)
+ *   .env-polar     — Observatory     (polar / calibration ring grid)
+ *   .env-blueprint — EDI Publication (blueprint tick-mark grid)
+ *   .env-clean     — Publications    (explicit clean surface, no pattern)
+ *
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/* ── Shared layer foundation ─────────────────────────────────────────────── */
+
+.env-grid,
+.env-ruled,
+.env-polar,
+.env-blueprint {
+  position: relative;
+  isolation: isolate;
+}
+
+.env-grid::before,
+.env-ruled::before,
+.env-polar::before,
+.env-blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ── 1. Grid Field — Homepage ─────────────────────────────────────────────── */
+/*
+ * Route:   / (homepage)
+ * Pattern: orthogonal 40×40px grid of 1px lines
+ * Opacity: driven by --ambient-grid-opacity (set in variables.css to 0.25)
+ *
+ * IMPORTANT: The grid wraps both the hero (Chapter I) and the systems section
+ * (Chapter II). The --ambient-grid-opacity token controls visibility at the CSS
+ * layer so it can be adjusted globally from variables.css without touching markup.
+ *
+ * Uses --color-border so the grid adapts to light/dark mode automatically.
+ */
+
+.env-grid::before {
+  background-image:
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: var(--ambient-grid-opacity, 0.25);
+}
+
+/* ── 2. Ruled Lines — Research ────────────────────────────────────────────── */
+/*
+ * Route:   /research
+ * Pattern: horizontal ruled lines at 32px pitch — laboratory notebook aesthetic
+ * Opacity: driven by --ambient-ruled-opacity (set in variables.css to 0.12)
+ */
+
+.env-ruled::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    var(--color-border) 31px,
+    var(--color-border) 32px
+  );
+  opacity: var(--ambient-ruled-opacity, 0.12);
+}
+
+/* ── 3. Polar Grid — Observatory ──────────────────────────────────────────── */
+/*
+ * Route:   /observatory
+ * Pattern: scientific instrument polar grid
+ *          - 4 concentric calibration rings (25%, 50%, 75%, 97.5% radius)
+ *          - 8 radial spokes at 45° intervals
+ *          - Degree tick marks at 30° intervals on the outermost ring
+ *          - 4 cardinal axis tick marks
+ * Technique: SVG data URI embedded in background-image; 400×400 repeating tile
+ * Opacity:   0.04 light / 0.06 dark
+ *
+ * The SVG uses currentColor. The wrapper's `color` property is set to
+ * --color-foreground, so the rings match the platform's foreground ink.
+ */
+
+.env-polar::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg stroke='currentColor' stroke-width='0.5' fill='none'%3E%3Ccircle cx='200' cy='200' r='50'/%3E%3Ccircle cx='200' cy='200' r='100'/%3E%3Ccircle cx='200' cy='200' r='150'/%3E%3Ccircle cx='200' cy='200' r='195'/%3E%3Cline x1='200' y1='5' x2='200' y2='395'/%3E%3Cline x1='5' y1='200' x2='395' y2='200'/%3E%3Cline x1='59' y1='59' x2='341' y2='341'/%3E%3Cline x1='341' y1='59' x2='59' y2='341'/%3E%3Cline x1='197' y1='5' x2='203' y2='5'/%3E%3Cline x1='197' y1='395' x2='203' y2='395'/%3E%3Cline x1='5' y1='197' x2='5' y2='203'/%3E%3Cline x1='395' y1='197' x2='395' y2='203'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(30 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(60 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(120 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(150 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(210 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(240 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(270 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(300 200 200)'/%3E%3Cline x1='200' y1='7' x2='200' y2='14' transform='rotate(330 200 200)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 400px 400px;
+  background-repeat: repeat;
+  color: var(--color-foreground);
+  opacity: 0.04;
+}
+
+.dark .env-polar::before {
+  opacity: 0.06;
+}
+
+/* ── 4. Blueprint Grid — EDI Publication ──────────────────────────────────── */
+/*
+ * Route:   /projects/engineering-drawing-intelligence
+ * Pattern: engineering blueprint grid
+ *          - 20px minor grid (faint 0.5px lines)
+ *          - 100px major grid (slightly heavier 1px lines)
+ * Opacity: 0.18 light / 0.22 dark — visible enough to evoke blueprint context
+ *          while remaining secondary to the text content
+ */
+
+.env-blueprint::before {
+  background-image:
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px),
+    linear-gradient(var(--color-border) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, var(--color-border) 0.5px, transparent 0.5px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  background-position:
+    -1px -1px,
+    -1px -1px,
+    -1px -1px,
+    -1px -1px;
+  opacity: 0.18;
+}
+
+.dark .env-blueprint::before {
+  opacity: 0.22;
+}
+
+/* ── 5. Clean Surface — Publications ──────────────────────────────────────── */
+/*
+ * Route:   /projects/astra, /projects/pdf-extraction-tool (non-EDI)
+ * Pattern: none — explicit clean reading surface.
+ *
+ * The class is a semantic anchor in markup. No visual decoration is added.
+ * This prevents accidental pattern inheritance if a publication page is ever
+ * nested inside an env-* wrapper.
+ */
+
+.env-clean {
+  background-image: none;
+}
+
+.env-clean::before {
+  display: none;
+}
+
+/* ── Reduced motion safety ────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .env-grid::before,
+  .env-ruled::before,
+  .env-polar::before,
+  .env-blueprint::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

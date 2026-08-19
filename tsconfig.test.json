@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    /**
+     * Vitest uses Node's module resolver, not the "bundler" resolver that
+     * the Next.js compiler uses.  Switching to "node16" here ensures that
+     * the @/ path alias and ESM specifiers resolve correctly inside tests.
+     */
+    "moduleResolution": "node16",
+    "module": "node16",
+    /**
+     * Re-declare the @/ alias so it resolves from the atlas root in the
+     * test environment, mirroring the behaviour in tsconfig.json.
+     */
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/__tests__/**/*.ts",
+    "__tests__/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}
